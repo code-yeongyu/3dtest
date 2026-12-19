@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import {
   getPhaseConfig,
@@ -30,18 +30,7 @@ export interface AnimationPhaseState {
 export function useAnimationPhase(): AnimationPhaseState {
   const { progress, phase, phaseProgress, direction, velocity } = useScrollProgress();
 
-  // Use ref to get store state without causing re-renders
-  const animationStateRef = useRef<AnimationState>('IDLE');
-
-  // Subscribe to store once and update ref
-  useEffect(() => {
-    const unsubscribe = useAnimationStore.subscribe((state) => {
-      animationStateRef.current = state.state;
-    });
-    // Initialize with current state
-    animationStateRef.current = useAnimationStore.getState().state;
-    return unsubscribe;
-  }, []);
+  const animationState = useAnimationStore((store) => store.state);
 
   const computed = useMemo(() => {
     const phaseKey = getPhaseKey(phase);
@@ -58,28 +47,18 @@ export function useAnimationPhase(): AnimationPhaseState {
     };
   }, [phase, phaseProgress, direction]);
 
-  // Sync to store - use ref values to avoid dependency cycles
-  const syncRef = useRef({ phase, phaseProgress, progress, direction, velocity });
-  syncRef.current = { phase, phaseProgress, progress, direction, velocity };
-
   useEffect(() => {
-    const { phase, phaseProgress, progress, direction, velocity } = syncRef.current;
-    const phaseKey = getPhaseKey(phase);
-    const easing = getPhaseEasing(phase);
-    const easedProgress = easing(phaseProgress);
-    const isScrolling = direction !== 'idle';
-
     syncPhaseToStore(
       phase,
-      phaseKey,
+      computed.phaseKey,
       phaseProgress,
-      easedProgress,
+      computed.easedProgress,
       progress,
       direction,
       velocity,
-      isScrolling
+      computed.isScrolling
     );
-  }, [phase, phaseProgress, progress, direction, velocity]);
+  }, [phase, phaseProgress, progress, direction, velocity, computed]);
 
   return {
     phase,
@@ -91,6 +70,6 @@ export function useAnimationPhase(): AnimationPhaseState {
     direction,
     velocity,
     isScrolling: computed.isScrolling,
-    animationState: animationStateRef.current,
+    animationState,
   };
 }

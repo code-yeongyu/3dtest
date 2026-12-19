@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Howl } from 'howler';
 
 import { audioManager } from '@/lib/audioManager';
@@ -42,6 +42,7 @@ export function useBGM(options: UseBGMOptions = {}): UseBGMReturn {
   const { autoStart = false, baseVolume = 1.0 } = options;
 
   const howlRef = useRef<Howl | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   const isPlayingRef = useRef(false);
   const fadeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -120,6 +121,7 @@ export function useBGM(options: UseBGMOptions = {}): UseBGMReturn {
     if (!isPlayingRef.current) {
       howl.play();
       isPlayingRef.current = true;
+      setIsPlaying(true);
 
       fadeToVolume(currentIntensity.volume);
       if (currentIntensity.rate) {
@@ -135,6 +137,7 @@ export function useBGM(options: UseBGMOptions = {}): UseBGMReturn {
       fadeTimeoutRef.current = setTimeout(() => {
         howl.pause();
         isPlayingRef.current = false;
+        setIsPlaying(false);
       }, 500);
     }
   }, [fadeToVolume]);
@@ -144,6 +147,7 @@ export function useBGM(options: UseBGMOptions = {}): UseBGMReturn {
     if (howl) {
       howl.stop();
       isPlayingRef.current = false;
+      setIsPlaying(false);
     }
   }, []);
 
@@ -188,7 +192,7 @@ export function useBGM(options: UseBGMOptions = {}): UseBGMReturn {
     play,
     pause,
     stop,
-    isPlaying: isPlayingRef.current,
+    isPlaying,
     currentIntensity,
   };
 }

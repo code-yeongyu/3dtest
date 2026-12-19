@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Howl } from 'howler';
 
 import { audioManager } from '@/lib/audioManager';
@@ -98,6 +98,16 @@ class SoundPool {
   private pools: Map<SFXType, PooledSound[]> = new Map();
   private activeCount = 0;
 
+  constructor(private readonly onCountChange: (count: number) => void) {}
+
+  private finish(sound: PooledSound, id: number) {
+    // Howler can deliver an old stop callback after the voice has been reused.
+    if (!sound.inUse || sound.id !== id) return;
+    sound.inUse = false;
+    sound.id = null;
+    this.onCountChange(--this.activeCount);
+  }
+
   /**
    * Get or create a Howl instance from the pool
    */
@@ -123,19 +133,11 @@ class SoundPool {
         loop: config.loop,
         volume: config.volume,
         preload: true,
-        onend: () => {
-          if (!config.loop && sound) {
-            sound.inUse = false;
-            sound.id = null;
-            this.activeCount--;
-          }
+        onend: (id) => {
+          if (!config.loop && sound) this.finish(sound, id);
         },
-        onstop: () => {
-          if (sound) {
-            sound.inUse = false;
-            sound.id = null;
-            this.activeCount--;
-          }
+        onstop: (id) => {
+          if (sound) this.finish(sound, id);
         },
       });
 
@@ -144,20 +146,8 @@ class SoundPool {
     }
 
     sound.inUse = true;
-    this.activeCount++;
+    this.onCountChange(++this.activeCount);
     return sound;
-  }
-
-  /**
-   * Release a sound back to the pool
-   */
-  release(type: SFXType, sound: PooledSound): void {
-    if (sound.id !== null) {
-      sound.howl.stop(sound.id);
-    }
-    sound.inUse = false;
-    sound.id = null;
-    this.activeCount = Math.max(0, this.activeCount - 1);
   }
 
   /**
@@ -168,8 +158,10 @@ class SoundPool {
     if (!pool) return;
 
     for (const sound of pool) {
-      if (sound.inUse) {
-        this.release(type, sound);
+      if (sound.inUse && sound.id !== null) {
+        const id = sound.id;
+        this.finish(sound, id);
+        sound.howl.stop(id);
       }
     }
   }
@@ -184,18 +176,13 @@ class SoundPool {
   }
 
   /**
-   * Get current active count
-   */
-  getActiveCount(): number {
-    return this.activeCount;
-  }
-
-  /**
    * Cleanup all sounds
    */
   destroy(): void {
     for (const pool of this.pools.values()) {
       for (const sound of pool) {
+        sound.inUse = false;
+        sound.id = null;
         sound.howl.unload();
       }
     }
@@ -233,7 +220,7 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
 
   const poolRef = useRef<SoundPool | null>(null);
   const velocityRef = useRef(0);
-  const activeCountRef = useRef(0);
+  const [activeCount, setActiveCount] = useState(0);
 
   const animationState = useAnimationStore((s) => s.state);
   const previousState = useAnimationStore((s) => s.previousState);
@@ -241,7 +228,7 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
 
   const getPool = useCallback(() => {
     if (!poolRef.current) {
-      poolRef.current = new SoundPool();
+      poolRef.current = new SoundPool(setActiveCount);
     }
     return poolRef.current;
   }, []);
@@ -271,7 +258,6 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
       }
 
       sound.id = sound.howl.play();
-      activeCountRef.current = pool.getActiveCount();
     },
     [enabled, masterVolume, getPool]
   );
@@ -281,7 +267,6 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
     if (!pool) return;
 
     pool.stopAll(type);
-    activeCountRef.current = pool.getActiveCount();
   }, []);
 
   const stopAll = useCallback(() => {
@@ -291,7 +276,6 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
     for (const type of Object.keys(SFX_CONFIG) as SFXType[]) {
       pool.stopAll(type);
     }
-    activeCountRef.current = 0;
   }, []);
 
   const setVelocity = useCallback((newVelocity: number) => {
@@ -356,6 +340,6 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
     stop,
     stopAll,
     setVelocity,
-    activeCount: activeCountRef.current,
+    activeCount,
   };
 }
