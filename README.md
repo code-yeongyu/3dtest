@@ -19,7 +19,8 @@ bun run lint
 bun run format:check
 ```
 
-`bun run lint` uses the native rules in `bunfig.toml` and checks formatting, including Markdown.
+`bun run lint` applies the native rules in `bunfig.toml` and checks JS/TS formatting.
+`bun run format:check` checks the whole repository, including Markdown and tracked reports.
 Use `bun run format` to apply formatting. Run `bun run test:e2e` separately with Playwright browsers installed.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

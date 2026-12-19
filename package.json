@@ -10,7 +10,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "bun lint --no-script . && bun run format:check",
+    "lint": "bun lint --no-script . && bun fmt --no-script --check '**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'",
     "format": "bun fmt --no-script .",
     "format:check": "bun fmt --no-script --check .",
     "test": "vitest",
