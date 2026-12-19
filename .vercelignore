@@ -13,14 +13,12 @@ playwright-report/
 coverage/
 
 # Config files not needed for deployment
-vitest.config.ts
+vitest.config.mts
 vitest.setup.ts
 playwright.config.ts
 
 # Development files
-.prettierrc
 .prettierignore
-eslint.config.mjs
 
 # Documentation
 README.md
@@ -51,7 +49,6 @@ build/
 
 # Dependencies (Vercel installs fresh)
 node_modules/
-bun.lock
 
 # TypeScript build info
 *.tsbuildinfo

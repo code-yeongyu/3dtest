@@ -36,7 +36,7 @@ function skip() {
 
 # 1. TypeScript Check
 echo "📝 TypeScript Compilation..."
-if bun run tsc --noEmit; then
+if bun run typecheck; then
     pass "TypeScript compilation"
 else
     fail "TypeScript compilation"

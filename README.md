@@ -2,17 +2,25 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Use Bun 1.5.0 and Node.js 22.22.2+, 24.15.0+ or 26+ (see `engines` for supported majors).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install --frozen-lockfile
 bun dev
 ```
+
+Run the checks from the project root:
+
+```bash
+bun run typecheck
+bun run test --run
+bun run test:tooling
+bun run lint
+bun run format:check
+```
+
+`bun run lint` uses the native rules in `bunfig.toml` and checks formatting, including Markdown.
+Use `bun run format` to apply formatting. Run `bun run test:e2e` separately with Playwright browsers installed.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
