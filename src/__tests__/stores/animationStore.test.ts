@@ -1,10 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-import {
-  useAnimationStore,
-  getStateFromPhase,
-  isValidTransition,
-} from '@/stores/animationStore';
+import { useAnimationStore, getStateFromPhase, isValidTransition } from '@/stores/animationStore';
 
 describe('animationStore', () => {
   beforeEach(() => {

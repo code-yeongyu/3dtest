@@ -52,7 +52,12 @@ export default function Fallback() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.2, delay: 0.2 }}
         >
-          <svg viewBox="0 0 200 200" className="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            viewBox="0 0 200 200"
+            className="h-full w-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <motion.path
               d="M20 180 L100 40 L180 180 Z"
               fill="url(#mountainGradient)"
@@ -81,10 +86,22 @@ export default function Fallback() {
               transition={{ duration: 0.5, delay: 1.2 }}
             >
               <circle cx="75" cy="85" r="6" fill="#d4af37" />
-              <path d="M75 91 L75 110 M75 95 L65 105 M75 95 L85 100 M75 110 L68 125 M75 110 L82 125" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" />
+              <path
+                d="M75 91 L75 110 M75 95 L65 105 M75 95 L85 100 M75 110 L68 125 M75 110 L82 125"
+                stroke="#d4af37"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </motion.g>
             <defs>
-              <linearGradient id="mountainGradient" x1="100" y1="40" x2="100" y2="180" gradientUnits="userSpaceOnUse">
+              <linearGradient
+                id="mountainGradient"
+                x1="100"
+                y1="40"
+                x2="100"
+                y2="180"
+                gradientUnits="userSpaceOnUse"
+              >
                 <stop offset="0%" stopColor="#4a4a6a" />
                 <stop offset="100%" stopColor="#1a1a2e" />
               </linearGradient>

@@ -311,10 +311,7 @@ export interface ShaderFlags {
  * @param tier - Quality tier
  * @returns Shader flags for simplification
  */
-export function getShaderFlags(
-  isMobile: boolean,
-  tier: 'low' | 'medium' | 'high'
-): ShaderFlags {
+export function getShaderFlags(isMobile: boolean, tier: 'low' | 'medium' | 'high'): ShaderFlags {
   if (tier === 'low' || isMobile) {
     return {
       useSimpleLighting: true,

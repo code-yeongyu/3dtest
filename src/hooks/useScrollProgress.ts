@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 export type AnimationPhase = 0 | 1 | 2 | 3 | 4;
 
@@ -42,47 +42,40 @@ function calculatePhase(progress: number): { phase: AnimationPhase; phaseProgres
   return { phase: 4, phaseProgress: 1 };
 }
 
+function createScrollStore() {
+  let snapshot = initialProgress;
+  return {
+    getSnapshot: () => snapshot,
+    subscribe(notify: () => void) {
+      const handleScroll = () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+        const { phase, phaseProgress } = calculatePhase(progress);
+
+        const prev = snapshot;
+        const deltaProgress = progress - prev.progress;
+        const direction: ScrollDirection =
+          deltaProgress > 0.0001 ? 'down' : deltaProgress < -0.0001 ? 'up' : 'idle';
+        const velocity = Math.abs(deltaProgress) * 1000;
+
+        if (prev.progress === progress && prev.phase === phase && prev.direction === direction) {
+          return;
+        }
+
+        snapshot = { progress, phase, phaseProgress, direction, velocity };
+        notify();
+      };
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+      return () => window.removeEventListener('scroll', handleScroll);
+    },
+  };
+}
+
 export function useScrollProgress(): ScrollProgress {
-  const [scrollData, setScrollData] = useState<ScrollProgress>(initialProgress);
-
-  const handleScroll = useCallback(() => {
-    if (typeof window === 'undefined') return;
-
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-    const { phase, phaseProgress } = calculatePhase(progress);
-
-    setScrollData((prev) => {
-      const deltaProgress = progress - prev.progress;
-      const direction: ScrollDirection =
-        deltaProgress > 0.0001 ? 'down' : deltaProgress < -0.0001 ? 'up' : 'idle';
-      const velocity = Math.abs(deltaProgress) * 1000;
-
-      if (
-        prev.progress === progress &&
-        prev.phase === phase &&
-        prev.direction === direction
-      ) {
-        return prev;
-      }
-
-      return { progress, phase, phaseProgress, direction, velocity };
-    });
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [handleScroll]);
-
-  return scrollData;
+  const [store] = useState(createScrollStore);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => initialProgress);
 }
 
 export function interpolatePhase<T extends number | number[]>(

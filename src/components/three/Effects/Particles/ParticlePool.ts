@@ -18,12 +18,12 @@ export class ParticlePool {
   spawn(): number {
     const index = this.cursor;
     this.cursor = (this.cursor + 1) % this.capacity;
-    
+
     // If we haven't filled the pool yet, increase the draw count
     if (this.mesh.count < this.capacity) {
       this.mesh.count++;
     }
-    
+
     return index;
   }
 
@@ -35,8 +35,8 @@ export class ParticlePool {
     if (attr) {
       attr.setXYZ(index, x, y, z);
       attr.needsUpdate = true;
-      
-      // Optimization: define update range if possible, but for ring buffer 
+
+      // Optimization: define update range if possible, but for ring buffer
       // with frequent updates, full update might be safer or we manage ranges manually.
       // For now, let Three.js handle it.
     }

@@ -21,22 +21,22 @@ SKIPPED=0
 
 function pass() {
     echo -e "${GREEN}✓${NC} $1"
-    ((PASSED++))
+    ((++PASSED))
 }
 
 function fail() {
     echo -e "${RED}✗${NC} $1"
-    ((FAILED++))
+    ((++FAILED))
 }
 
 function skip() {
     echo -e "${YELLOW}⊘${NC} $1"
-    ((SKIPPED++))
+    ((++SKIPPED))
 }
 
 # 1. TypeScript Check
 echo "📝 TypeScript Compilation..."
-if bunx tsc --noEmit > /dev/null 2>&1; then
+if bun run typecheck; then
     pass "TypeScript compilation"
 else
     fail "TypeScript compilation"
@@ -45,8 +45,8 @@ fi
 # 2. Unit Tests
 echo ""
 echo "🧪 Unit Tests..."
-if bun test 2>&1 | grep -q "175 pass"; then
-    pass "175 unit tests passing"
+if bun run test --run; then
+    pass "Vitest unit tests"
 else
     fail "Unit tests"
 fi
@@ -64,10 +64,10 @@ fi
 if [ "$1" == "--full" ]; then
     echo ""
     echo "🎭 E2E Tests (Playwright)..."
-    if bunx playwright test > /dev/null 2>&1; then
+    if bun run test:e2e; then
         pass "E2E tests passing"
     else
-        skip "E2E tests (some failures expected in CI)"
+        fail "E2E tests"
     fi
 else
     skip "E2E tests (use --full to run)"

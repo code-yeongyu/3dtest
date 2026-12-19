@@ -1,6 +1,13 @@
 import React, { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Group, MeshStandardMaterial, AnimationMixer, AnimationAction, LoopRepeat, LoopOnce } from 'three';
+import {
+  Group,
+  MeshStandardMaterial,
+  AnimationMixer,
+  AnimationAction,
+  LoopRepeat,
+  LoopOnce,
+} from 'three';
 import { PoseData, POSES } from './poses';
 import { createSisyphusAnimations, ANIMATIONS } from './animations';
 import { AnimationState } from '@/stores/animationStore';
@@ -28,7 +35,12 @@ const JOINTS_MATERIAL = new MeshStandardMaterial({
   flatShading: true,
 });
 
-export function SisyphusRig({ detail, poseData, animationState = 'IDLE', phaseProgress = 0, velocity = 0 }: SisyphusRigProps) {
+export function SisyphusRig({
+  detail,
+  poseData,
+  animationState = 'IDLE',
+  velocity = 0,
+}: SisyphusRigProps) {
   const segments = detail === 'high' ? 16 : detail === 'medium' ? 8 : 4;
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -89,7 +101,7 @@ export function SisyphusRig({ detail, poseData, animationState = 'IDLE', phasePr
     }
 
     const fadeDuration = 0.5;
-    let nextActionName = ANIMATIONS.IDLE;
+    let nextActionName: string;
 
     switch (animationState) {
       case 'PUSHING':
@@ -116,7 +128,7 @@ export function SisyphusRig({ detail, poseData, animationState = 'IDLE', phasePr
 
     if (nextAction && nextAction !== currentAction) {
       nextAction.reset().fadeIn(fadeDuration).play();
-      
+
       if (currentAction) {
         currentAction.fadeOut(fadeDuration);
       }
@@ -138,7 +150,8 @@ export function SisyphusRig({ detail, poseData, animationState = 'IDLE', phasePr
 
       if (animationState === 'PUSHING' && currentActionRef.current) {
         const targetTimeScale = Math.max(0.5, Math.min(2.0, Math.abs(velocity) * 50));
-        currentActionRef.current.timeScale += (targetTimeScale - currentActionRef.current.timeScale) * 0.1;
+        currentActionRef.current.timeScale +=
+          (targetTimeScale - currentActionRef.current.timeScale) * 0.1;
       }
     }
   });
@@ -161,7 +174,7 @@ export function SisyphusRig({ detail, poseData, animationState = 'IDLE', phasePr
 
     const activePose = prefersReducedMotion ? getStaticPoseForState(animationState) : poseData;
     if (!activePose) return;
-    
+
     const applyRot = (ref: React.RefObject<Group | null>, rot: [number, number, number]) => {
       if (ref.current) {
         ref.current.rotation.set(rot[0], rot[1], rot[2]);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /**
  * Media query for prefers-reduced-motion
@@ -27,10 +27,10 @@ function getServerSnapshot(): boolean {
  */
 function subscribeToMediaQuery(callback: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
-  
+
   const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
   mediaQuery.addEventListener('change', callback);
-  
+
   return () => {
     mediaQuery.removeEventListener('change', callback);
   };
@@ -80,17 +80,17 @@ export type UseReducedMotionReturn = ReducedMotionState & ReducedMotionActions;
 
 /**
  * Hook to detect and manage prefers-reduced-motion preference.
- * 
+ *
  * Features:
  * - Detects system `prefers-reduced-motion: reduce` media query
  * - Supports manual override (enable/disable/reset)
  * - SSR-safe with useSyncExternalStore
  * - Real-time updates when system preference changes
- * 
+ *
  * @example
  * ```tsx
  * const { prefersReducedMotion, enableReducedMotion, resetToSystem } = useReducedMotion();
- * 
+ *
  * // In animation component
  * if (prefersReducedMotion) {
  *   return <StaticPose />;
@@ -105,11 +105,7 @@ export function useReducedMotion(): UseReducedMotionReturn {
     getServerSnapshot
   );
 
-  const override = useSyncExternalStore(
-    subscribeToOverride,
-    getOverrideSnapshot,
-    () => null
-  );
+  const override = useSyncExternalStore(subscribeToOverride, getOverrideSnapshot, () => null);
 
   const prefersReducedMotion = override !== null ? override : systemPreference;
   const isOverridden = override !== null;

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSceneStore } from '@/stores/sceneStore';
@@ -13,20 +13,19 @@ const COUNTS = {
 const GOLD_COLOR = new THREE.Color('#FFD700');
 
 export function GoldenSparkles() {
+  return usePrefersReducedMotion() ? null : <ActiveGoldenSparkles />;
+}
+
+function ActiveGoldenSparkles() {
   const quality = useSceneStore((s) => s.quality);
   const count = COUNTS[quality] || COUNTS.medium;
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  if (prefersReducedMotion) {
-    return null;
-  }
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
 
-  const uniforms = useMemo(() => ({
+  const uniforms = useRef({
     uTime: { value: 0 },
     uHeight: { value: 20 }, // Height of the fall
-  }), []);
+  });
 
   // Initialize particles
   useEffect(() => {
@@ -46,7 +45,7 @@ export function GoldenSparkles() {
 
       // Random attributes
       randoms[i * 3] = (Math.random() - 0.5) * 20; // x
-      randoms[i * 3 + 1] = Math.random() * 20;     // y (start height)
+      randoms[i * 3 + 1] = Math.random() * 20; // y (start height)
       randoms[i * 3 + 2] = (Math.random() - 0.5) * 10; // z
 
       speeds[i] = 0.5 + Math.random() * 1.5;
@@ -54,23 +53,22 @@ export function GoldenSparkles() {
     }
 
     mesh.instanceMatrix.needsUpdate = true;
-    
+
     // Add custom attributes to geometry
     mesh.geometry.setAttribute('aRandom', new THREE.InstancedBufferAttribute(randoms, 3));
     mesh.geometry.setAttribute('aSpeed', new THREE.InstancedBufferAttribute(speeds, 1));
     mesh.geometry.setAttribute('aScale', new THREE.InstancedBufferAttribute(scales, 1));
-
   }, [count]);
 
   useFrame((state) => {
-    if (materialRef.current && uniforms) {
-      uniforms.uTime.value = state.clock.elapsedTime;
+    if (materialRef.current) {
+      uniforms.current.uTime.value = state.clock.elapsedTime;
     }
   });
 
-  const onBeforeCompile = (shader: any) => {
-    shader.uniforms.uTime = uniforms.uTime;
-    shader.uniforms.uHeight = uniforms.uHeight;
+  const onBeforeCompile: THREE.MeshBasicMaterial['onBeforeCompile'] = (shader) => {
+    shader.uniforms.uTime = uniforms.current.uTime;
+    shader.uniforms.uHeight = uniforms.current.uHeight;
 
     shader.vertexShader = `
       uniform float uTime;

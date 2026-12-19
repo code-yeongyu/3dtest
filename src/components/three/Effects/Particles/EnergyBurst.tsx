@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSceneStore } from '@/stores/sceneStore';
@@ -15,30 +15,29 @@ const COUNTS = {
 const ENERGY_COLOR = new THREE.Color('#00ffff');
 
 export function EnergyBurst() {
+  return usePrefersReducedMotion() ? null : <ActiveEnergyBurst />;
+}
+
+function ActiveEnergyBurst() {
   const quality = useSceneStore((s) => s.quality);
   const count = COUNTS[quality] || COUNTS.medium;
   const animationState = useAnimationStore((s) => s.state);
   const prevAnimationState = useRef(animationState);
-  const prefersReducedMotion = usePrefersReducedMotion();
 
-  if (prefersReducedMotion) {
-    return null;
-  }
-  
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const poolRef = useRef<ParticlePool | null>(null);
 
-  const uniforms = useMemo(() => ({
+  const uniforms = useRef({
     uTime: { value: 0 },
-  }), []);
+  });
 
   // Initialize pool
   useEffect(() => {
     if (!meshRef.current) return;
-    
+
     poolRef.current = new ParticlePool(meshRef.current, count);
-    
+
     const startTimes = new Float32Array(count).fill(-1000);
     const lifeTimes = new Float32Array(count).fill(1);
     const startPositions = new Float32Array(count * 3);
@@ -58,13 +57,12 @@ export function EnergyBurst() {
       meshRef.current.setMatrixAt(i, tempObject.matrix);
     }
     meshRef.current.instanceMatrix.needsUpdate = true;
-
   }, [count]);
 
   useFrame((state) => {
     const time = state.clock.elapsedTime;
     if (materialRef.current) {
-      uniforms.uTime.value = time;
+      uniforms.current.uTime.value = time;
     }
 
     // Trigger burst on state change to REVEAL
@@ -73,16 +71,17 @@ export function EnergyBurst() {
         // Spawn all particles
         for (let i = 0; i < count; i++) {
           const index = poolRef.current.spawn();
-          
+
           // Sphere burst
           const theta = Math.random() * Math.PI * 2;
           const phi = Math.acos(2 * Math.random() - 1);
-          const r = 0.5 + Math.random() * 2.0;
-          
+          // Preserve the original random sequence for subsequent particle attributes.
+          Math.random();
+
           const vx = Math.sin(phi) * Math.cos(theta);
           const vy = Math.sin(phi) * Math.sin(theta);
           const vz = Math.cos(phi);
-          
+
           poolRef.current.setVec3('aStartPos', index, 0, 5, 0); // Center at (0,5,0)
           poolRef.current.setVec3('aVelocity', index, vx * 5, vy * 5, vz * 5);
           poolRef.current.setFloat('aStartTime', index, time);
@@ -94,8 +93,8 @@ export function EnergyBurst() {
     prevAnimationState.current = animationState;
   });
 
-  const onBeforeCompile = (shader: any) => {
-    shader.uniforms.uTime = uniforms.uTime;
+  const onBeforeCompile: THREE.MeshBasicMaterial['onBeforeCompile'] = (shader) => {
+    shader.uniforms.uTime = uniforms.current.uTime;
 
     shader.vertexShader = `
       uniform float uTime;
@@ -148,11 +147,7 @@ export function EnergyBurst() {
   };
 
   return (
-    <instancedMesh
-      ref={meshRef}
-      args={[undefined, undefined, count]}
-      frustumCulled={false}
-    >
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]} frustumCulled={false}>
       <tetrahedronGeometry args={[0.1, 0]} />
       <meshBasicMaterial
         ref={materialRef}

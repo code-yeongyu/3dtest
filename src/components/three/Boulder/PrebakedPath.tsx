@@ -31,13 +31,12 @@ const createSeededRandom = (seed: number) => {
  * - Downhill: (0, 6, -9) - falling phase
  * - Bottom: (0, 2, -12) - final resting position
  *
- * Interpolates position based on phaseProgress for smooth 60fps animation.
+ * Interpolates position based on globalProgress for smooth 60fps animation.
  */
 const PrebakedPath: React.FC<PrebakedPathProps> = ({ seed = 12345 }) => {
   const meshRef = useRef<THREE.Mesh>(null);
   const curveRef = useRef<THREE.CatmullRomCurve3 | null>(null);
 
-  const phaseProgress = useAnimationStore((s) => s.phaseProgress);
   const globalProgress = useAnimationStore((s) => s.globalProgress);
 
   const noise3D = useMemo(() => {

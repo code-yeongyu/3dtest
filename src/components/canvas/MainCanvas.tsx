@@ -13,10 +13,18 @@ import Boulder from '../three/Boulder/Boulder';
 import Sisyphus from '../three/Sisyphus/Sisyphus';
 import { Environment } from '../three/Environment/Environment';
 
-const GoldenSparkles = lazy(() => import('../three/Effects/Particles/GoldenSparkles').then(m => ({ default: m.GoldenSparkles })));
-const DustParticles = lazy(() => import('../three/Effects/Particles/DustParticles').then(m => ({ default: m.DustParticles })));
-const EnergyBurst = lazy(() => import('../three/Effects/Particles/EnergyBurst').then(m => ({ default: m.EnergyBurst })));
-const RevealText = lazy(() => import('../three/Effects/RevealText').then(m => ({ default: m.RevealText })));
+const GoldenSparkles = lazy(() =>
+  import('../three/Effects/Particles/GoldenSparkles').then((m) => ({ default: m.GoldenSparkles }))
+);
+const DustParticles = lazy(() =>
+  import('../three/Effects/Particles/DustParticles').then((m) => ({ default: m.DustParticles }))
+);
+const EnergyBurst = lazy(() =>
+  import('../three/Effects/Particles/EnergyBurst').then((m) => ({ default: m.EnergyBurst }))
+);
+const RevealText = lazy(() =>
+  import('../three/Effects/RevealText').then((m) => ({ default: m.RevealText }))
+);
 const PostProcessing = lazy(() => import('./PostProcessing'));
 
 export default function MainCanvas() {
@@ -57,7 +65,7 @@ export default function MainCanvas() {
           <Boulder ref={boulderRef} position={[0, 5, 0]} enablePhysicsForce={!isMobile} />
           <Sisyphus position={[1.5, 0, 0]} scale={1.5} />
         </PhysicsWorld>
-        
+
         <RevealText />
 
         <GoldenSparkles />

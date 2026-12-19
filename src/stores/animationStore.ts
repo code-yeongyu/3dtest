@@ -159,8 +159,7 @@ function notifyListeners(
 function executeStateTransition(
   set: (
     partial:
-      | Partial<AnimationStoreState>
-      | ((state: AnimationStoreState) => Partial<AnimationStoreState>)
+      Partial<AnimationStoreState> | ((state: AnimationStoreState) => Partial<AnimationStoreState>)
   ) => void,
   get: () => AnimationStore,
   targetState: AnimationState

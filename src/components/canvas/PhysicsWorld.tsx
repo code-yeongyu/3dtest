@@ -31,13 +31,7 @@ export default function PhysicsWorld({
   }
 
   return (
-    <Physics
-      gravity={gravity}
-      timeStep={timeStep}
-      interpolate
-      colliders={false}
-      {...props}
-    >
+    <Physics gravity={gravity} timeStep={timeStep} interpolate colliders={false} {...props}>
       {children}
     </Physics>
   );

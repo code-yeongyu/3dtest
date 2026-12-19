@@ -199,8 +199,9 @@ export function getDeviceInfo(): DeviceInfo {
     const canvas = document.createElement('canvas');
 
     // Try WebGL2 first
-    let gl: WebGLRenderingContext | WebGL2RenderingContext | null =
-      canvas.getContext('webgl2') as WebGL2RenderingContext | null;
+    let gl: WebGLRenderingContext | WebGL2RenderingContext | null = canvas.getContext(
+      'webgl2'
+    ) as WebGL2RenderingContext | null;
     if (gl) {
       webglVersion = 2;
     } else {
