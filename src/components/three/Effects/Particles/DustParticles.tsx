@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RapierRigidBody } from '@react-three/rapier';
@@ -18,24 +18,20 @@ const COUNTS = {
 
 const DUST_COLOR = new THREE.Color('#8a8a8a');
 
-export function DustParticles({ boulderRef }: DustParticlesProps) {
+export function DustParticles(props: DustParticlesProps) {
+  return usePrefersReducedMotion() ? null : <ActiveDustParticles {...props} />;
+}
+
+function ActiveDustParticles({ boulderRef }: DustParticlesProps) {
   const quality = useSceneStore((s) => s.quality);
   const count = COUNTS[quality] || COUNTS.medium;
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  if (prefersReducedMotion) {
-    return null;
-  }
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const poolRef = useRef<ParticlePool | null>(null);
 
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-    }),
-    []
-  );
+  const uniforms = useRef({
+    uTime: { value: 0 },
+  });
 
   // Initialize pool
   useEffect(() => {
@@ -70,7 +66,7 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
   useFrame((state) => {
     const time = state.clock.elapsedTime;
     if (materialRef.current) {
-      uniforms.uTime.value = time;
+      uniforms.current.uTime.value = time;
     }
 
     if (boulderRef.current && poolRef.current) {
@@ -123,8 +119,8 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
     }
   });
 
-  const onBeforeCompile = (shader: any) => {
-    shader.uniforms.uTime = uniforms.uTime;
+  const onBeforeCompile: THREE.MeshBasicMaterial['onBeforeCompile'] = (shader) => {
+    shader.uniforms.uTime = uniforms.current.uTime;
 
     shader.vertexShader = `
       uniform float uTime;

@@ -3,10 +3,6 @@ import { POSES, PoseData, BoneName } from './poses';
 
 const DEG2RAD = Math.PI / 180;
 
-function getQuaternion(x: number, y: number, z: number): Quaternion {
-  return new Quaternion().setFromEuler(new Euler(x * DEG2RAD, y * DEG2RAD, z * DEG2RAD));
-}
-
 function createBoneTrack(
   boneName: string,
   times: number[],
@@ -65,7 +61,7 @@ export function createSisyphusAnimations(): AnimationClip[] {
     const rotations: [number, number, number][] = [];
 
     for (let i = 0; i < times.length; i++) {
-      let rot = [...baseRot] as [number, number, number];
+      const rot = [...baseRot] as [number, number, number];
       const t = i / (times.length - 1);
 
       if (bone === 'legUpperL') {

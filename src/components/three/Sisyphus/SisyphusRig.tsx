@@ -39,7 +39,6 @@ export function SisyphusRig({
   detail,
   poseData,
   animationState = 'IDLE',
-  phaseProgress = 0,
   velocity = 0,
 }: SisyphusRigProps) {
   const segments = detail === 'high' ? 16 : detail === 'medium' ? 8 : 4;
@@ -102,7 +101,7 @@ export function SisyphusRig({
     }
 
     const fadeDuration = 0.5;
-    let nextActionName = ANIMATIONS.IDLE;
+    let nextActionName: string;
 
     switch (animationState) {
       case 'PUSHING':

@@ -4,7 +4,7 @@ import { EffectComposer, Bloom, GodRays, Vignette } from '@react-three/postproce
 import { useSceneStore } from '@/stores/sceneStore';
 import { useAnimationStore } from '@/stores/animationStore';
 
-const Sun = forwardRef<Mesh, any>((props, ref) => (
+const Sun = forwardRef<Mesh, { visible: boolean }>((props, ref) => (
   <mesh ref={ref} position={[10, 10, 5]} {...props}>
     <sphereGeometry args={[1, 32, 32]} />
     <meshBasicMaterial color={[10, 10, 10]} toneMapped={false} />
@@ -19,7 +19,6 @@ export default function PostProcessing() {
   const [sunRef, setSunRef] = useState<Mesh | null>(null);
 
   const isHigh = quality === 'high';
-  const isMedium = quality === 'medium';
   const isLow = quality === 'low';
 
   const effects = [

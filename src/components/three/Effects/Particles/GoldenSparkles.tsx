@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSceneStore } from '@/stores/sceneStore';
@@ -13,23 +13,19 @@ const COUNTS = {
 const GOLD_COLOR = new THREE.Color('#FFD700');
 
 export function GoldenSparkles() {
+  return usePrefersReducedMotion() ? null : <ActiveGoldenSparkles />;
+}
+
+function ActiveGoldenSparkles() {
   const quality = useSceneStore((s) => s.quality);
   const count = COUNTS[quality] || COUNTS.medium;
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  if (prefersReducedMotion) {
-    return null;
-  }
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
 
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uHeight: { value: 20 }, // Height of the fall
-    }),
-    []
-  );
+  const uniforms = useRef({
+    uTime: { value: 0 },
+    uHeight: { value: 20 }, // Height of the fall
+  });
 
   // Initialize particles
   useEffect(() => {
@@ -65,14 +61,14 @@ export function GoldenSparkles() {
   }, [count]);
 
   useFrame((state) => {
-    if (materialRef.current && uniforms) {
-      uniforms.uTime.value = state.clock.elapsedTime;
+    if (materialRef.current) {
+      uniforms.current.uTime.value = state.clock.elapsedTime;
     }
   });
 
-  const onBeforeCompile = (shader: any) => {
-    shader.uniforms.uTime = uniforms.uTime;
-    shader.uniforms.uHeight = uniforms.uHeight;
+  const onBeforeCompile: THREE.MeshBasicMaterial['onBeforeCompile'] = (shader) => {
+    shader.uniforms.uTime = uniforms.current.uTime;
+    shader.uniforms.uHeight = uniforms.current.uHeight;
 
     shader.vertexShader = `
       uniform float uTime;
