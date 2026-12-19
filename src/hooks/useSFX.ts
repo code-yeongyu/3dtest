@@ -11,11 +11,7 @@ import { useAnimationStore, type AnimationState } from '@/stores/animationStore'
 // =============================================================================
 
 export type SFXType =
-  | 'boulder-roll'
-  | 'footsteps'
-  | 'boulder-impact'
-  | 'despair-sigh'
-  | 'reveal-whoosh';
+  'boulder-roll' | 'footsteps' | 'boulder-impact' | 'despair-sigh' | 'reveal-whoosh';
 
 interface SFXConfig {
   src: string;
@@ -270,8 +266,7 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
 
       if (config.velocitySensitive && config.minRate && config.maxRate) {
         const normalizedVelocity = Math.min(1, Math.abs(velocityRef.current));
-        const rate =
-          config.minRate + normalizedVelocity * (config.maxRate - config.minRate);
+        const rate = config.minRate + normalizedVelocity * (config.maxRate - config.minRate);
         sound.howl.rate(rate);
       }
 
@@ -281,16 +276,13 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
     [enabled, masterVolume, getPool]
   );
 
-  const stop = useCallback(
-    (type: SFXType) => {
-      const pool = poolRef.current;
-      if (!pool) return;
+  const stop = useCallback((type: SFXType) => {
+    const pool = poolRef.current;
+    if (!pool) return;
 
-      pool.stopAll(type);
-      activeCountRef.current = pool.getActiveCount();
-    },
-    []
-  );
+    pool.stopAll(type);
+    activeCountRef.current = pool.getActiveCount();
+  }, []);
 
   const stopAll = useCallback(() => {
     const pool = poolRef.current;
@@ -302,33 +294,29 @@ export function useSFX(options: UseSFXOptions = {}): UseSFXReturn {
     activeCountRef.current = 0;
   }, []);
 
-  const setVelocity = useCallback(
-    (newVelocity: number) => {
-      velocityRef.current = newVelocity;
+  const setVelocity = useCallback((newVelocity: number) => {
+    velocityRef.current = newVelocity;
 
-      const pool = poolRef.current;
-      if (!pool) return;
+    const pool = poolRef.current;
+    if (!pool) return;
 
-      for (const type of Object.keys(SFX_CONFIG) as SFXType[]) {
-        const config = SFX_CONFIG[type];
-        if (!config.velocitySensitive || !config.minRate || !config.maxRate) {
-          continue;
-        }
+    for (const type of Object.keys(SFX_CONFIG) as SFXType[]) {
+      const config = SFX_CONFIG[type];
+      if (!config.velocitySensitive || !config.minRate || !config.maxRate) {
+        continue;
+      }
 
-        const activeSounds = pool.getActive(type);
-        const normalizedVelocity = Math.min(1, Math.abs(newVelocity));
-        const rate =
-          config.minRate + normalizedVelocity * (config.maxRate - config.minRate);
+      const activeSounds = pool.getActive(type);
+      const normalizedVelocity = Math.min(1, Math.abs(newVelocity));
+      const rate = config.minRate + normalizedVelocity * (config.maxRate - config.minRate);
 
-        for (const sound of activeSounds) {
-          if (sound.id !== null) {
-            sound.howl.rate(rate, sound.id);
-          }
+      for (const sound of activeSounds) {
+        if (sound.id !== null) {
+          sound.howl.rate(rate, sound.id);
         }
       }
-    },
-    []
-  );
+    }
+  }, []);
 
   useEffect(() => {
     setVelocity(velocity);

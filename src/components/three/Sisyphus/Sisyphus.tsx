@@ -24,7 +24,7 @@ export default function Sisyphus({
   const animationState = useAnimationStore((s) => s.state);
   const phaseProgress = useAnimationStore((s) => s.phaseProgress);
   const velocity = useAnimationStore((s) => s.velocity);
-  
+
   const poseData = POSES[pose] || POSES.standing;
 
   const distances =
@@ -33,23 +33,23 @@ export default function Sisyphus({
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <Detailed distances={distances}>
-        <SisyphusRig 
-          detail="high" 
-          poseData={poseData} 
+        <SisyphusRig
+          detail="high"
+          poseData={poseData}
           animationState={animationState}
           phaseProgress={phaseProgress}
           velocity={velocity}
         />
-        <SisyphusRig 
-          detail="medium" 
-          poseData={poseData} 
+        <SisyphusRig
+          detail="medium"
+          poseData={poseData}
           animationState={animationState}
           phaseProgress={phaseProgress}
           velocity={velocity}
         />
-        <SisyphusRig 
-          detail="low" 
-          poseData={poseData} 
+        <SisyphusRig
+          detail="low"
+          poseData={poseData}
           animationState={animationState}
           phaseProgress={phaseProgress}
           velocity={velocity}

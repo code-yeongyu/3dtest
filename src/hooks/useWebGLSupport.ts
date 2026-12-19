@@ -11,8 +11,7 @@ export function useWebGLSupport() {
     const checkWebGL = () => {
       try {
         const canvas = document.createElement('canvas');
-        const gl: WebGLContext | null =
-          canvas.getContext('webgl2') || canvas.getContext('webgl');
+        const gl: WebGLContext | null = canvas.getContext('webgl2') || canvas.getContext('webgl');
 
         if (!gl) {
           return false;

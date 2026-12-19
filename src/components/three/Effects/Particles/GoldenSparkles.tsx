@@ -23,10 +23,13 @@ export function GoldenSparkles() {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
 
-  const uniforms = useMemo(() => ({
-    uTime: { value: 0 },
-    uHeight: { value: 20 }, // Height of the fall
-  }), []);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uHeight: { value: 20 }, // Height of the fall
+    }),
+    []
+  );
 
   // Initialize particles
   useEffect(() => {
@@ -46,7 +49,7 @@ export function GoldenSparkles() {
 
       // Random attributes
       randoms[i * 3] = (Math.random() - 0.5) * 20; // x
-      randoms[i * 3 + 1] = Math.random() * 20;     // y (start height)
+      randoms[i * 3 + 1] = Math.random() * 20; // y (start height)
       randoms[i * 3 + 2] = (Math.random() - 0.5) * 10; // z
 
       speeds[i] = 0.5 + Math.random() * 1.5;
@@ -54,12 +57,11 @@ export function GoldenSparkles() {
     }
 
     mesh.instanceMatrix.needsUpdate = true;
-    
+
     // Add custom attributes to geometry
     mesh.geometry.setAttribute('aRandom', new THREE.InstancedBufferAttribute(randoms, 3));
     mesh.geometry.setAttribute('aSpeed', new THREE.InstancedBufferAttribute(speeds, 1));
     mesh.geometry.setAttribute('aScale', new THREE.InstancedBufferAttribute(scales, 1));
-
   }, [count]);
 
   useFrame((state) => {

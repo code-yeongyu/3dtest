@@ -23,36 +23,22 @@ export default function PostProcessing() {
   const isLow = quality === 'low';
 
   const effects = [
-    <Bloom
-      key="bloom"
-      luminanceThreshold={0.9}
-      mipmapBlur
-      intensity={1.5}
-      radius={0.4}
-    />
+    <Bloom key="bloom" luminanceThreshold={0.9} mipmapBlur intensity={1.5} radius={0.4} />,
   ];
 
   if (!isLow) {
-    effects.push(
-      <Vignette key="vignette" eskil={false} offset={0.1} darkness={1.1} />
-    );
+    effects.push(<Vignette key="vignette" eskil={false} offset={0.1} darkness={1.1} />);
   }
 
   if (isHigh && state === 'REVEAL' && sunRef) {
-    effects.push(
-      <GodRays key="godrays" sun={sunRef} samples={60} density={0.96} />
-    );
+    effects.push(<GodRays key="godrays" sun={sunRef} samples={60} density={0.96} />);
   }
 
   return (
     <>
       <Sun ref={setSunRef} visible={state === 'REVEAL'} />
 
-      <EffectComposer 
-        enableNormalPass={isHigh} 
-        multisampling={isHigh ? 4 : 0}
-        enabled={true}
-      >
+      <EffectComposer enableNormalPass={isHigh} multisampling={isHigh ? 4 : 0} enabled={true}>
         {effects}
       </EffectComposer>
     </>

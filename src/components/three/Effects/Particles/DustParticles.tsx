@@ -30,17 +30,20 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const poolRef = useRef<ParticlePool | null>(null);
 
-  const uniforms = useMemo(() => ({
-    uTime: { value: 0 },
-  }), []);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+    }),
+    []
+  );
 
   // Initialize pool
   useEffect(() => {
     if (!meshRef.current) return;
-    
+
     // Create pool
     poolRef.current = new ParticlePool(meshRef.current, count);
-    
+
     // Initialize attributes
     const startTimes = new Float32Array(count).fill(-1000); // Start in past (invisible)
     const lifeTimes = new Float32Array(count).fill(1);
@@ -62,7 +65,6 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
       meshRef.current.setMatrixAt(i, tempObject.matrix);
     }
     meshRef.current.instanceMatrix.needsUpdate = true;
-
   }, [count]);
 
   useFrame((state) => {
@@ -80,7 +82,7 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
         return;
       }
       const speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-      
+
       // Spawn if moving fast enough
       if (speed > 0.5) {
         const pos = boulderRef.current.translation();
@@ -88,7 +90,7 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
 
         for (let i = 0; i < spawnCount; i++) {
           const index = poolRef.current.spawn();
-          
+
           // Random offset at bottom of boulder (radius ~1)
           const angle = Math.random() * Math.PI * 2;
           const r = Math.random() * 0.8;
@@ -96,15 +98,23 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
           const offsetZ = Math.sin(angle) * r;
           const offsetY = -0.8 + Math.random() * 0.4; // Bottom area
 
-          poolRef.current.setVec3('aStartPos', index, pos.x + offsetX, pos.y + offsetY, pos.z + offsetZ);
-          
+          poolRef.current.setVec3(
+            'aStartPos',
+            index,
+            pos.x + offsetX,
+            pos.y + offsetY,
+            pos.z + offsetZ
+          );
+
           // Velocity: slightly outward + random up
-          poolRef.current.setVec3('aVelocity', index, 
+          poolRef.current.setVec3(
+            'aVelocity',
+            index,
             vel.x * 0.2 + (Math.random() - 0.5) * 0.5,
             Math.random() * 0.5,
             vel.z * 0.2 + (Math.random() - 0.5) * 0.5
           );
-          
+
           poolRef.current.setFloat('aStartTime', index, time);
           poolRef.current.setFloat('aLife', index, 1.0 + Math.random()); // 1-2 seconds life
           poolRef.current.setFloat('aScale', index, 0.5 + Math.random() * 0.5);
@@ -170,11 +180,7 @@ export function DustParticles({ boulderRef }: DustParticlesProps) {
   };
 
   return (
-    <instancedMesh
-      ref={meshRef}
-      args={[undefined, undefined, count]}
-      frustumCulled={false}
-    >
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]} frustumCulled={false}>
       <dodecahedronGeometry args={[0.05, 0]} />
       <meshBasicMaterial
         ref={materialRef}

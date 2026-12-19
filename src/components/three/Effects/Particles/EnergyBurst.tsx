@@ -24,21 +24,24 @@ export function EnergyBurst() {
   if (prefersReducedMotion) {
     return null;
   }
-  
+
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const poolRef = useRef<ParticlePool | null>(null);
 
-  const uniforms = useMemo(() => ({
-    uTime: { value: 0 },
-  }), []);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+    }),
+    []
+  );
 
   // Initialize pool
   useEffect(() => {
     if (!meshRef.current) return;
-    
+
     poolRef.current = new ParticlePool(meshRef.current, count);
-    
+
     const startTimes = new Float32Array(count).fill(-1000);
     const lifeTimes = new Float32Array(count).fill(1);
     const startPositions = new Float32Array(count * 3);
@@ -58,7 +61,6 @@ export function EnergyBurst() {
       meshRef.current.setMatrixAt(i, tempObject.matrix);
     }
     meshRef.current.instanceMatrix.needsUpdate = true;
-
   }, [count]);
 
   useFrame((state) => {
@@ -73,16 +75,16 @@ export function EnergyBurst() {
         // Spawn all particles
         for (let i = 0; i < count; i++) {
           const index = poolRef.current.spawn();
-          
+
           // Sphere burst
           const theta = Math.random() * Math.PI * 2;
           const phi = Math.acos(2 * Math.random() - 1);
           const r = 0.5 + Math.random() * 2.0;
-          
+
           const vx = Math.sin(phi) * Math.cos(theta);
           const vy = Math.sin(phi) * Math.sin(theta);
           const vz = Math.cos(phi);
-          
+
           poolRef.current.setVec3('aStartPos', index, 0, 5, 0); // Center at (0,5,0)
           poolRef.current.setVec3('aVelocity', index, vx * 5, vy * 5, vz * 5);
           poolRef.current.setFloat('aStartTime', index, time);
@@ -148,11 +150,7 @@ export function EnergyBurst() {
   };
 
   return (
-    <instancedMesh
-      ref={meshRef}
-      args={[undefined, undefined, count]}
-      frustumCulled={false}
-    >
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]} frustumCulled={false}>
       <tetrahedronGeometry args={[0.1, 0]} />
       <meshBasicMaterial
         ref={materialRef}

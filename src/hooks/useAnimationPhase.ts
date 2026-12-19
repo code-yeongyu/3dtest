@@ -29,10 +29,10 @@ export interface AnimationPhaseState {
 
 export function useAnimationPhase(): AnimationPhaseState {
   const { progress, phase, phaseProgress, direction, velocity } = useScrollProgress();
-  
+
   // Use ref to get store state without causing re-renders
   const animationStateRef = useRef<AnimationState>('IDLE');
-  
+
   // Subscribe to store once and update ref
   useEffect(() => {
     const unsubscribe = useAnimationStore.subscribe((state) => {
@@ -61,14 +61,14 @@ export function useAnimationPhase(): AnimationPhaseState {
   // Sync to store - use ref values to avoid dependency cycles
   const syncRef = useRef({ phase, phaseProgress, progress, direction, velocity });
   syncRef.current = { phase, phaseProgress, progress, direction, velocity };
-  
+
   useEffect(() => {
     const { phase, phaseProgress, progress, direction, velocity } = syncRef.current;
     const phaseKey = getPhaseKey(phase);
     const easing = getPhaseEasing(phase);
     const easedProgress = easing(phaseProgress);
     const isScrolling = direction !== 'idle';
-    
+
     syncPhaseToStore(
       phase,
       phaseKey,

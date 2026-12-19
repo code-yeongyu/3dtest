@@ -59,11 +59,7 @@ export function useScrollProgress(): ScrollProgress {
         deltaProgress > 0.0001 ? 'down' : deltaProgress < -0.0001 ? 'up' : 'idle';
       const velocity = Math.abs(deltaProgress) * 1000;
 
-      if (
-        prev.progress === progress &&
-        prev.phase === phase &&
-        prev.direction === direction
-      ) {
+      if (prev.progress === progress && prev.phase === phase && prev.direction === direction) {
         return prev;
       }
 
